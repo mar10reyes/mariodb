@@ -12,7 +12,7 @@ void testItemWriteToPage(Page &page, std::vector<char> itemToAdd);
 
 // g++ -std=c++11 -o program src/*.cpp -I include
 
-int main(int argc, char const *argv[])
+int main()
 {
     std::cout<<"mariodb initialized!"<<std::endl;
     testStorageManager();
@@ -130,8 +130,9 @@ void testItemIds(Page &page, int n_items) {
 
     // std::memcpy(&itemIds, page.items, (ItemId::SIZE * 6));
 
-    char itemIds[n_items * ItemId::SIZE]; // Allocate memory for 6 items
-    std::memcpy(itemIds, page.items.data(), n_items * ItemId::SIZE);
+    // char itemIds[n_items * ItemId::SIZE]; // Allocate memory for 6 items
+    std::vector<char> itemIds(n_items * ItemId::SIZE);
+    std::memcpy(itemIds.data(), page.items.data(), n_items * ItemId::SIZE);
 
     std::cout<<"--------------"<<std::endl;
     std::cout<<std::endl;
@@ -154,7 +155,7 @@ void testItemIds(Page &page, int n_items) {
 
         char currentItemId[ItemId::SIZE];
         // char currentItemId[16];
-        std::memcpy(currentItemId, itemIds + (i*ItemId::SIZE), ItemId::SIZE);
+        std::memcpy(currentItemId, itemIds.data() + (i*ItemId::SIZE), ItemId::SIZE);
         // std::memcpy(currentItemId, itemIds, (size_t)16);
 
         // std::cout<<"size of currentItemId: "<<sizeof(currentItemId)<<std::endl;
@@ -195,15 +196,15 @@ void testItemIds(Page &page, int n_items) {
         SerializationHandler serializationHandler;
         std::string _serializedData;
 
-        _serializedData = pageIdInBytes;
+        _serializedData = std::string(pageIdInBytes, sizeof(pageIdInBytes));
         serializationHandler.serializedData = std::vector<char> (_serializedData.begin(), _serializedData.end());
         int pageId = serializationHandler.deserialize<int>(pageIdInBytes);
         
-        _serializedData = slotInPageBytes;
+        _serializedData = std::string(slotInPageBytes, sizeof(slotInPageBytes));
         serializationHandler.serializedData = std::vector<char> (_serializedData.begin(), _serializedData.end());
         int slotInPage = serializationHandler.deserialize<int>(slotInPageBytes);
 
-        _serializedData = isAvailableInBytes;
+        _serializedData = std::string(isAvailableInBytes, sizeof(isAvailableInBytes));
         serializationHandler.serializedData = std::vector<char> (_serializedData.begin(), _serializedData.end());
         bool isAvailable = serializationHandler.deserialize<bool>(isAvailableInBytes);
 

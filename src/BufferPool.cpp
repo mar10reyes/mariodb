@@ -5,7 +5,7 @@ BufferPool::BufferPool()
 
 }
 
-BufferPool::BufferPool()
+BufferPool::~BufferPool()
 {
 
 }

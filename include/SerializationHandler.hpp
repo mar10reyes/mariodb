@@ -48,10 +48,10 @@ private:
     }
 
     // Additional deserialization for strings
-    void deserializeHelper(const char* serializedData, std::string& str) {
+    void deserializeHelper(const char* serializedDataInBytes, std::string& str) {
         size_t size;
-        deserializeHelper(serializedData, size);
-        str.assign(serializedData + sizeof(size_t), size);
+        deserializeHelper(serializedDataInBytes, size);
+        str.assign(serializedDataInBytes + sizeof(size_t), size);
     }
 };
 

@@ -30,3 +30,7 @@
 *.exe
 *.out
 *.app
+
+# Build output and database files
+build/
+*.mdb

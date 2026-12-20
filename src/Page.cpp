@@ -40,8 +40,8 @@ bool UpdateOffsets(int itemWriteOffset, int itemIdWriteOffset, Page &page)
     char* itemIdWriteOffsetInBytes = reinterpret_cast<char*>(&itemIdWriteOffset);
     std::copy(itemIdWriteOffsetInBytes, itemIdWriteOffsetInBytes + sizeof(int), offsets.begin() + sizeof(int));
 
-    int i = 0;
-    int j = 0;
+    size_t i = 0;
+    size_t j = 0;
 
     while (j < offsets.size()) {
         page.items[i] = offsets[j];
@@ -56,14 +56,14 @@ ItemId Page::AddItem(std::vector<char> item)
 {
     if(!HasSpaceForItem(item)) throw std::bad_alloc();
 
-    int offset = this->header.itemWriteOffset;
+    size_t offset = this->header.itemWriteOffset;
 
-    int item_size = item.size();
+    size_t item_size = item.size();
 
     if (offset >= 0 && offset <= PAGE_SIZE) {
         
-        int i = offset - item_size;
-        int j = 0;
+        size_t i = offset - item_size;
+        size_t j = 0;
 
         while (j < item_size) {
             this->items[i] = item[j];
@@ -75,19 +75,19 @@ ItemId Page::AddItem(std::vector<char> item)
     ItemId itemId = ItemId();
     itemId.pageId = this->pageNumber;
 
-    itemId.slotInPage = offset;
+    itemId.slotInPage = static_cast<int>(offset);
     itemId.isAvailable = false;
 
     const std::vector<char> itemIdInCharVect = itemIdToCharVec(itemId);
 
-    int itemIdWriteOffset = this->header.itemIdWriteOffset;
+    size_t itemIdWriteOffset = this->header.itemIdWriteOffset;
     
-    int item_id_size = itemIdInCharVect.size();
+    size_t item_id_size = itemIdInCharVect.size();
 
     if (itemIdWriteOffset >= 0 && itemIdWriteOffset <= PAGE_SIZE) {
         
-        int i = itemIdWriteOffset;
-        int j = 0;
+        size_t i = itemIdWriteOffset;
+        size_t j = 0;
 
         while (j < item_id_size) {
             this->items[i] = itemIdInCharVect[j];
@@ -96,8 +96,11 @@ ItemId Page::AddItem(std::vector<char> item)
         }
     }
 
-    this->header.itemWriteOffset   += -item_size;
-    this->header.itemIdWriteOffset += item_id_size;
+    int itemSizeInt          = static_cast<int>(item_size);
+    int itemIdSizeInt = static_cast<int>(item_id_size);
+
+    this->header.itemWriteOffset   += -itemSizeInt;
+    this->header.itemIdWriteOffset += itemIdSizeInt;
 
     UpdateOffsets(this->header.itemWriteOffset, this->header.itemIdWriteOffset, *this);
     
@@ -129,7 +132,7 @@ std::vector<char> itemIdToCharVec(ItemId itemId) {
 
 bool Page::HasSpaceForItem(std::vector<char> item)
 {
-    int item_size = item.size();
+    int item_size = static_cast <int>(item.size());
 
     ItemId itemId = ItemId();
     itemId.pageId = this->pageNumber;
@@ -137,7 +140,7 @@ bool Page::HasSpaceForItem(std::vector<char> item)
     itemId.slotInPage = this->header.itemWriteOffset;;
     itemId.isAvailable = false;
     const std::vector<char> itemIdInCharVect = itemIdToCharVec(itemId);
-    int item_id_size = itemIdInCharVect.size();
+    int item_id_size = static_cast<int>(itemIdInCharVect.size());
 
     if(this->header.itemWriteOffset - item_size < this->header.itemIdWriteOffset + item_id_size) {
         return false;
