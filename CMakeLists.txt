@@ -14,8 +14,15 @@ endif()
 # Add include directory
 include_directories(include)
 
-# Gather all source files
+# Shared code: everything in src except main.cpp
 file(GLOB SOURCES "src/*.cpp")
+list(FILTER SOURCES EXCLUDE REGEX "main\\.cpp$")
+add_library(core ${SOURCES})
 
-# Add executable
-add_executable(program ${SOURCES})
+# The main program
+add_executable(program src/main.cpp)
+target_link_libraries(program core)
+
+# The tests
+add_executable(tests tests/test_page.cpp)
+target_link_libraries(tests core)
