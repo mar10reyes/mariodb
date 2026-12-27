@@ -5,27 +5,16 @@ Fix what's wrong first, then add features.
 
 ## Now
 
-### [ ] 2. Replace the print demo with real tests
-- Add a `tests` program in CMake, using plain `assert` or doctest (a single header).
-- With plain `assert`, use a Debug build: Release turns asserts off.
-- First tests to write:
-  - Adding an item moves the slot offset by `ItemId::SIZE` and the item offset by the item's size.
-  - Exactly 163 items of 16 bytes fit in a page, and the next one is rejected.
-  - In an empty page, 4079 bytes fit, 4080 don't, and neither do 5000.
-  - Offsets survive a flush and reload (create an empty file first, until task 3 is done).
-- Delete `testItemIds` and the commented-out code in `main.cpp`.
-
-**Done when:** the tests pass, and fail if I break `AddItem` on purpose.
-
-## Next
-
 ### [ ] 3. Make StorageManager fail loudly
 - Today `flushPage` returns `true` but writes nothing if the file doesn't exist.
 - Create the file if it's missing, without erasing an existing one.
 - Check the stream after open, seek, read and write. Throw on failure.
 - Decide what `getPage` does for a page that doesn't exist (today: returns a blank page).
+- Delete the file at the start of `flushAndGet` instead of creating it with `initDBFile`, then remove `initDBFile`.
 
-**Done when:** a test flushes to a new file and reads the page back.
+**Done when:** `flushAndGet` passes without creating the file first.
+
+## Next
 
 ### [ ] 4. Keep one way to read and write bytes
 - Add `readInt(buffer, offset)` and `writeInt(buffer, offset, value)` using `memcpy`.
@@ -58,6 +47,7 @@ Fix what's wrong first, then add features.
 
 ## Done
 
+- [x] 2. Replace the print demo with real tests: 7 tests for offsets, space limits, item bytes and flush/reload (2026-12-27)
 - [x] 1. Make it build again: compile errors, C++17, strict warnings (2026-12-19, commit 9087923)
 
 ## Notes
@@ -68,6 +58,12 @@ How to build (from Developer PowerShell for VS 2022):
 cmake -S . -B build        # only the first time, or after adding/removing .cpp files
 cmake --build build        # after every code change
 .\build\Debug\program.exe
+```
+
+Build and run the tests:
+
+```
+cmake --build build; if ($?) { .\build\Debug\tests.exe }
 ```
 
 Page layout (4096 bytes):
@@ -81,3 +77,8 @@ byte 0      8                                          4096
 - After writing something, move its pointer by the number of bytes written (the size, not the position).
 - `size_t` can't go negative: 5 - 8 wraps around to a huge number. Be careful when subtracting.
 - A clean build doesn't mean correct code. Tests catch what the compiler can't.
+- Biggest item in an empty page = `PAGE_SIZE - HEADER_SIZE - ItemId::SIZE` = 4079 (every item also needs a 9-byte slot).
+- Test the tests: break the code on purpose, one change at a time. If no test fails, that part isn't tested.
+- Test right at the limit (4079 fits, 4080 doesn't), not far past it.
+- Bytes to `int`: use `memcpy(&value, bytes, sizeof(int))`. `reinterpret_cast<int>(bytes)` gives the address, not the value.
+- `#include "MyFile.hpp"` for my own files, `#include <vector>` for system and library headers.
